@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroFind — AI Flight Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628; --navy2: #0f1e38; --navy3: #162444;
+    --blue: #1d4ed8; --blue-light: #3b82f6;
+    --gold: #c9a84c; --gold-light: #e8c87a;
+    --white: #f8f9fc; --gray: #94a3b8;
+    --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.04);
+    --green: #10b981; --red: #ef4444;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--navy); color: var(--white); min-height: 100vh; line-height: 1.6; }
+
+  nav { background: rgba(10,22,40,0.97); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; padding: 0 40px; display: flex; align-items: center; height: 64px; gap: 32px; }
+  .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+  .nav-logo { width: 34px; height: 34px; background: linear-gradient(135deg, var(--blue), #1e40af); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .nav-name { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; }
+  .nav-name span { color: var(--gold); }
+  .nav-links { display: flex; gap: 28px; margin-left: 24px; }
+  .nav-links a { font-size: 13px; font-weight: 500; color: var(--gray); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-tag { margin-left: auto; background: rgba(29,78,216,0.2); border: 1px solid rgba(59,130,246,0.3); color: var(--blue-light); font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 4px; letter-spacing: 0.8px; text-transform: uppercase; }
+
+  .hero { background: linear-gradient(160deg, var(--navy2) 0%, var(--navy3) 50%, #0d1f3a 100%); border-bottom: 1px solid var(--border); padding: 64px 40px 56px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 700px 300px at 50% 100%, rgba(29,78,216,0.08) 0%, transparent 70%), repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,0.015) 60px, rgba(255,255,255,0.015) 61px); pointer-events: none; }
+  .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.25); color: var(--gold); font-size: 12px; font-weight: 600; padding: 5px 14px; border-radius: 4px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(34px, 5vw, 56px); font-weight: 800; line-height: 1.1; letter-spacing: -1px; margin-bottom: 16px; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: var(--gray); font-size: 17px; font-weight: 300; max-width: 520px; margin: 0 auto; }
+  .hero-stats { display: flex; align-items: center; justify-content: center; gap: 32px; margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--border2); }
+  .hero-stat-num { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; }
+  .hero-stat-lbl { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .hero-stat-sep { width: 1px; height: 40px; background: var(--border); }
+
+  .main-wrap { max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  .form-section { background: var(--navy2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 24px; }
+  .section-head { padding: 16px 28px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .section-num { width: 24px; height: 24px; background: var(--blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: white; flex-shrink: 0; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; }
+  .section-body { padding: 28px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 18px; }
+  .mt16 { margin-top: 16px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.8px; }
+  .field input, .field select { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 11px 14px; color: var(--white); font-family: 'Source Sans 3', sans-serif; font-size: 15px; outline: none; transition: border-color 0.2s, background 0.2s; width: 100%; }
+  .field input:focus, .field select:focus { border-color: rgba(59,130,246,0.5); background: rgba(59,130,246,0.05); }
+  .field input.error { border-color: var(--red) !important; }
+  .field select option { background: #1e2d45; }
+
+  .trip-pills { display: flex; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); width: fit-content; margin-bottom: 20px; }
+  .trip-pill { padding: 9px 22px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; font-family: 'Source Sans 3', sans-serif; transition: all 0.2s; background: transparent; color: var(--gray); }
+  .trip-pill.active { background: var(--blue); color: white; }
+  .swap-btn { align-self: flex-end; padding: 11px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--gray); cursor: pointer; font-size: 18px; transition: all 0.2s; }
+  .swap-btn:hover { background: rgba(59,130,246,0.1); color: var(--blue-light); }
+
+  .prefs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pref-item { display: flex; align-items: center; gap: 10px; padding: 11px 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 13px; color: var(--gray); user-select: none; }
+  .pref-item.on { background: rgba(29,78,216,0.12); border-color: rgba(59,130,246,0.35); color: var(--white); }
+  .pref-check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid rgba(255,255,255,0.2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+  .pref-item.on .pref-check { background: var(--blue); border-color: var(--blue); color: white; }
+
+  .email-note { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: rgba(167,243,208,0.85); margin-top: 16px; line-height: 1.5; }
+
+  .cta-row { display: flex; gap: 14px; margin-top: 8px; }
+  .btn-primary { flex: 1; padding: 16px 24px; background: linear-gradient(135deg, #1d4ed8, #1e40af); border: 1px solid rgba(59,130,246,0.4); border-radius: 10px; color: white; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .btn-primary:hover { background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 6px 24px rgba(29,78,216,0.4); transform: translateY(-1px); }
+  .btn-reset { padding: 16px 20px; background: transparent; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: var(--gray); font-family: 'Source Sans 3', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .btn-reset:hover { border-color: rgba(255,255,255,0.2); color: var(--white); }
+
+  #processing-section { display: none; margin-bottom: 28px; }
+  .proc-card { background: var(--navy2); border: 1px solid var(--border); border-radius: 14px; padding: 32px 28px; }
+  .proc-header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .proc-spinner { width: 20px; height: 20px; border: 2px solid rgba(59,130,246,0.2); border-top-color: var(--blue-light); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .proc-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; }
+  .proc-elapsed { margin-left: auto; font-size: 13px; color: var(--gray); }
+  .proc-steps { display: flex; flex-direction: column; gap: 10px; }
+  .proc-step { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: rgba(255,255,255,0.02); border: 1px solid var(--border2); border-radius: 8px; opacity: 0.3; transition: opacity 0.3s; font-size: 14px; }
+  .proc-step.active { opacity: 1; border-color: rgba(59,130,246,0.2); background: rgba(29,78,216,0.06); }
+  .proc-step.done { opacity: 0.65; }
+  .proc-step-icon { font-size: 18px; min-width: 28px; text-align: center; }
+  .proc-step-text { flex: 1; }
+  .proc-step-name { font-weight: 600; color: var(--white); }
+  .proc-step-detail { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .proc-step-badge { font-size: 12px; font-weight: 600; }
+  .proc-step.active .proc-step-badge { color: var(--blue-light); }
+  .proc-step.done .proc-step-badge { color: var(--green); }
+
+  #results-section { display: none; }
+  .results-header-row { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+  .results-headline { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+  .results-sub { font-size: 13px; color: var(--gray); }
+  .sort-group { display: flex; align-items: center; gap: 8px; }
+  .sort-label { font-size: 12px; color: var(--gray); font-weight: 500; }
+  .sort-pills { display: flex; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; overflow: hidden; }
+  .sort-pill { padding: 7px 14px; font-size: 12px; font-weight: 600; border: none; background: transparent; color: var(--gray); cursor: pointer; font-family: 'Source Sans 3', sans-serif; transition: all 0.15s; }
+  .sort-pill.active { background: var(--blue); color: white; }
+
+  .flight-card { background: var(--navy2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; transition: all 0.2s; animation: fadeUp 0.35s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .flight-card:hover { border-color: rgba(59,130,246,0.3); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.3); }
+  .flight-card.best { border-color: rgba(16,185,129,0.35); }
+  .flight-card.cheap { border-color: rgba(201,168,76,0.35); }
+  .fc-ribbon { padding: 5px 16px; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; border-bottom: 1px solid transparent; }
+  .fc-ribbon.best { background: rgba(16,185,129,0.1); color: var(--green); border-color: rgba(16,185,129,0.2); }
+  .fc-ribbon.cheap { background: rgba(201,168,76,0.08); color: var(--gold); border-color: rgba(201,168,76,0.2); }
+  .fc-body { padding: 20px 24px; }
+  .fc-main { display: flex; align-items: center; gap: 20px; }
+  .fc-airline { display: flex; align-items: center; gap: 12px; min-width: 160px; }
+  .fc-logo { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 800; color: white; flex-shrink: 0; }
+  .fc-airline-name { font-weight: 600; font-size: 14px; }
+  .fc-flight-num { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .fc-route { flex: 1; display: flex; align-items: center; gap: 16px; }
+  .fc-time-block { text-align: center; }
+  .fc-time { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; line-height: 1; }
+  .fc-iata { font-size: 12px; color: var(--gray); margin-top: 3px; font-weight: 600; letter-spacing: 0.5px; }
+  .fc-path { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .fc-duration { font-size: 12px; color: var(--gray); }
+  .fc-line { width: 100%; display: flex; align-items: center; gap: 6px; }
+  .fc-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); flex-shrink: 0; }
+  .fc-dash { flex: 1; height: 1px; background: rgba(255,255,255,0.12); }
+  .fc-plane-icon { font-size: 14px; flex-shrink: 0; }
+  .fc-stops { font-size: 11px; color: var(--gray); }
+  .fc-stops.nonstop { color: var(--green); font-weight: 600; }
+  .fc-price { text-align: right; min-width: 110px; }
+  .fc-amount { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 800; line-height: 1; }
+  .fc-per { font-size: 11px; color: var(--gray); margin-top: 2px; }
+  .fc-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border2); display: flex; align-items: center; gap: 16px; }
+  .fc-score-row { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--gray); }
+  .fc-score-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; }
+  .fc-score-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--blue), var(--blue-light)); transition: width 1.2s ease; }
+  .fc-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fc-tag { padding: 3px 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; font-size: 11px; color: var(--gray); }
+
+  .ai-box { background: rgba(29,78,216,0.06); border: 1px solid rgba(59,130,246,0.2); border-radius: 12px; padding: 20px 24px; margin-top: 16px; font-size: 14px; color: rgba(226,232,240,0.85); line-height: 1.7; }
+  .ai-box-title { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700; color: var(--blue-light); margin-bottom: 8px; }
+
+  .status-box { border-radius: 12px; padding: 20px 24px; margin-top: 16px; display: none; align-items: center; gap: 16px; border: 1px solid; }
+  .status-box.success { background: rgba(16,185,129,0.06); border-color: rgba(16,185,129,0.3); }
+  .status-box.error   { background: rgba(239,68,68,0.06);  border-color: rgba(239,68,68,0.3); }
+  .status-icon { font-size: 28px; flex-shrink: 0; }
+  .status-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .status-box.success .status-title { color: var(--green); }
+  .status-box.error   .status-title { color: var(--red); }
+  .status-detail { font-size: 13px; color: var(--gray); line-height: 1.5; }
+
+  .new-search-row { margin-top: 24px; text-align: center; }
+  .btn-outline { padding: 12px 28px; background: transparent; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: var(--gray); font-family: 'Source Sans 3', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-outline:hover { border-color: rgba(59,130,246,0.4); color: var(--white); }
+
+  footer { background: var(--navy2); border-top: 1px solid var(--border); padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--gray); }
+  .footer-brand { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: var(--white); }
+  .footer-brand span { color: var(--gold); }
+
+  @media (max-width: 640px) {
+    nav { padding: 0 16px; } .nav-links { display: none; }
+    .hero { padding: 40px 20px; } .hero-stats { display: none; }
+    .main-wrap { padding: 24px 16px 60px; } .section-body { padding: 20px 16px; }
+    .grid-2, .grid-4 { grid-template-columns: 1fr 1fr; }
+    .prefs-grid { grid-template-columns: 1fr 1fr; }
+    .fc-main { flex-wrap: wrap; } .fc-price { text-align: left; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="#">
+    <div class="nav-logo">✈</div>
+    <div class="nav-name">Aero<span>Find</span></div>
+  </a>
+  <div class="nav-links">
+    <a href="#">Flights</a><a href="#">Hotels</a><a href="#">Packages</a><a href="#">My Trips</a>
+  </div>
+  <div class="nav-tag">AI Powered</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">✦ Intelligent Flight Search</div>
+  <h1>The smartest way to<br>book your next <span>flight</span></h1>
+  <p>Our AI scans every airline, compares prices in seconds, and emails you the best options — instantly.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">500+</div><div class="hero-stat-lbl">Airlines Scanned</div></div>
+    <div class="hero-stat-sep"></div>
+    <div class="hero-stat"><div class="hero-stat-num">2.4M+</div><div class="hero-stat-lbl">Flights Found</div></div>
+    <div class="hero-stat-sep"></div>
+    <div class="hero-stat"><div class="hero-stat-num">$0</div><div class="hero-stat-lbl">Booking Fees</div></div>
+    <div class="hero-stat-sep"></div>
+    <div class="hero-stat"><div class="hero-stat-num">&lt;30s</div><div class="hero-stat-lbl">Search Time</div></div>
+  </div>
+</div>
+
+
+
+<div class="main-wrap">
+  <div id="form-section">
+
+    <div class="form-section">
+      <div class="section-head"><div class="section-num">1</div><div class="section-title">Your Details</div></div>
+      <div class="section-body">
+        <div class="grid-2">
+          <div class="field"><label>First Name *</label><input type="text" id="firstName" placeholder="e.g. Arjun" /></div>
+          <div class="field"><label>Last Name *</label><input type="text" id="lastName" placeholder="e.g. Sharma" /></div>
+        </div>
+        <div class="grid-2 mt16">
+          <div class="field"><label>Email Address * — Results sent here</label><input type="email" id="emailAddr" placeholder="you@example.com" /></div>
+          <div class="field"><label>Phone (optional)</label><input type="tel" id="phone" placeholder="+1 (312) 555-0000" /></div>
+        </div>
+        <div class="email-note">📧 Your personalized flight report will be emailed to this address automatically once the AI completes the search.</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-head"><div class="section-num">2</div><div class="section-title">Flight Details</div></div>
+      <div class="section-body">
+        <div class="trip-pills">
+          <button class="trip-pill active" id="pill-oneway" onclick="setTrip('one-way')">One Way</button>
+          <button class="trip-pill" id="pill-round" onclick="setTrip('round-trip')">Round Trip</button>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-end">
+          <div class="field" style="flex:1"><label>From — City or Airport *</label><input type="text" id="origin" placeholder="e.g. Chicago, ORD" value="Chicago" /></div>
+          <button class="swap-btn" onclick="swapCities()">⇄</button>
+          <div class="field" style="flex:1"><label>To — City or Airport *</label><input type="text" id="dest" placeholder="e.g. New Delhi, DEL" value="New Delhi" /></div>
+        </div>
+        <div class="grid-4 mt16">
+          <div class="field"><label>Departure Date *</label><input type="date" id="depDate" /></div>
+          <div class="field" id="retDateWrap" style="display:none"><label>Return Date</label><input type="date" id="retDate" /></div>
+          <div class="field"><label>Passengers</label>
+            <select id="pax"><option>1 Adult</option><option>2 Adults</option><option>3 Adults</option><option>4 Adults</option><option>5 Adults</option></select>
+          </div>
+          <div class="field"><label>Cabin Class</label>
+            <select id="cabin"><option>Economy</option><option>Premium Economy</option><option>Business Class</option><option>First Class</option></select>
+          </div>
+          <div class="field"><label>Max Budget (USD)</label><input type="number" id="budget" placeholder="No limit" min="100" step="50" /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-head"><div class="section-num">3</div><div class="section-title">Preferences <span style="font-family:'Source Sans 3';font-weight:400;font-size:13px;color:var(--gray)">(optional)</span></div></div>
+      <div class="section-body">
+        <div class="prefs-grid">
+          <label class="pref-item" onclick="togglePref(this)"><div class="pref-check">✓</div> ✈ Non-stop only</label>
+          <label class="pref-item" onclick="togglePref(this)"><div class="pref-check">✓</div> 💰 Cheapest fare</label>
+          <label class="pref-item" onclick="togglePref(this)"><div class="pref-check">✓</div> ⚡ Fastest route</label>
+          <label class="pref-item" onclick="togglePref(this)"><div class="pref-check">✓</div> 📅 Flexible ±3 days</label>
+          <label class="pref-item" onclick="togglePref(this)"><div class="pref-check">✓</div> 🌅 Morning departure</label>
+          <label class="pref-item" onclick="togglePref(this)"><div class="pref-check">✓</div> 🔄 Refundable only</label>
+          <label class="pref-item" onclick="togglePref(this)"><div class="pref-check">✓</div> 💺 Extra legroom</label>
+          <label class="pref-item" onclick="togglePref(this)"><div class="pref-check">✓</div> 🍽 Meals included</label>
+          <label class="pref-item" onclick="togglePref(this)"><div class="pref-check">✓</div> 🏷 Budget airlines ok</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <button class="btn-primary" onclick="startSearch()">✦ Search Flights with AI</button>
+      <button class="btn-reset" onclick="resetForm()">Reset</button>
+    </div>
+  </div>
+
+  <!-- PROCESSING -->
+  <div id="processing-section">
+    <div class="proc-card">
+      <div class="proc-header">
+        <div class="proc-spinner"></div>
+        <div class="proc-title">AI Agent Processing Your Search</div>
+        <div class="proc-elapsed" id="elapsed">0s elapsed</div>
+      </div>
+      <div class="proc-steps" id="procSteps"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results-section">
+    <div class="results-header-row">
+      <div>
+        <div class="results-headline">AI Found <span id="resCount">0</span> Flights</div>
+        <div class="results-sub" id="resSub"></div>
+      </div>
+      <div class="sort-group">
+        <span class="sort-label">Sort:</span>
+        <div class="sort-pills">
+          <button class="sort-pill active" onclick="doSort('ai',this)">AI Rank</button>
+          <button class="sort-pill" onclick="doSort('price',this)">Price</button>
+          <button class="sort-pill" onclick="doSort('duration',this)">Duration</button>
+        </div>
+      </div>
+    </div>
+    <div id="flightCards"></div>
+    <div class="ai-box"><div class="ai-box-title">🤖 AI Recommendation</div><div id="aiText"></div></div>
+    <div class="status-box" id="statusBox">
+      <div class="status-icon" id="statusIcon"></div>
+      <div><div class="status-title" id="statusTitle"></div><div class="status-detail" id="statusDetail"></div></div>
+    </div>
+    <div class="new-search-row"><button class="btn-outline" onclick="newSearch()">← Start New Search</button></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-brand">Aero<span>Find</span></div>
+  <div>© 2025 AeroFind — Intelligent Flight Intelligence Platform</div>
+  <div>Powered by AI</div>
+</footer>
+
+<!-- Load EmailJS BEFORE our script -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
+
+</script>
+<script>
+// ── EmailJS credentials ───────────────────────────────────
+const EJ_KEY      = 'R16KeMvfQQhut7cOG';
+const EJ_SERVICE  = 'service_2l8tzv2';
+const EJ_TEMPLATE = 'template_his1szc';
+// ─────────────────────────────────────────────────────────
+
+emailjs.init(EJ_KEY);
+console.log('[EmailJS] Initialized');
+
+// ── State ─────────────────────────────────────────────────
+let tripType = 'one-way', allFlights = [], timerInt, secs = 0;
+
+document.getElementById('depDate').value = new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+document.getElementById('retDate').value  = new Date(Date.now()+14*864e5).toISOString().slice(0,10);
+
+function v(id) { return (document.getElementById(id).value||'').trim(); }
+function delay(ms) { return new Promise(r=>setTimeout(r,ms)); }
+
+function setTrip(t) {
+  tripType=t;
+  document.getElementById('pill-oneway').classList.toggle('active',t==='one-way');
+  document.getElementById('pill-round').classList.toggle('active',t==='round-trip');
+  document.getElementById('retDateWrap').style.display = t==='round-trip'?'':'none';
+}
+function swapCities() {
+  const o=document.getElementById('origin'),d=document.getElementById('dest');
+  [o.value,d.value]=[d.value,o.value];
+}
+function togglePref(el) { el.classList.toggle('on'); }
+
+function validate() {
+  let ok=true;
+  ['firstName','lastName','emailAddr','origin','dest','depDate'].forEach(id=>{
+    const el=document.getElementById(id); el.classList.remove('error');
+    if(!el.value.trim()){el.classList.add('error');ok=false;}
+  });
+  const em=document.getElementById('emailAddr');
+  if(em.value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value)){em.classList.add('error');ok=false;}
+  return ok;
+}
+
+// ── Main search ───────────────────────────────────────────
+async function startSearch() {
+  if(!validate()){alert('Please fill all required fields (*).');return;}
+  document.getElementById('form-section').style.display='none';
+  document.getElementById('results-section').style.display='none';
+  document.getElementById('processing-section').style.display='block';
+
+  secs=0;
+  timerInt=setInterval(()=>{secs++;document.getElementById('elapsed').textContent=secs+'s elapsed';},1000);
+
+  const steps=[
+    {icon:'🔍',name:'Identifying flight routes',      detail:`Mapping ${v('origin')} → ${v('dest')} airport codes...`},
+    {icon:'✈️',name:'Scanning airline databases',     detail:'Air India, United, Emirates, Lufthansa, Qatar Airways...'},
+    {icon:'🤖',name:'AI analyzing & scoring flights', detail:'Comparing price, duration, layovers, seat availability...'},
+    {icon:'📊',name:'Ranking best options',           detail:'Calculating value score based on your preferences...'},
+    {icon:'📧',name:`Sending email to ${v('emailAddr')}`, detail:'Preparing your personalized flight report...'},
+  ];
+
+  document.getElementById('procSteps').innerHTML=steps.map((s,i)=>`
+    <div class="proc-step" id="ps-${i}">
+      <div class="proc-step-icon">${s.icon}</div>
+      <div class="proc-step-text">
+        <div class="proc-step-name">${s.name}</div>
+        <div class="proc-step-detail">${s.detail}</div>
+      </div>
+      <div class="proc-step-badge" id="psb-${i}">Waiting</div>
+    </div>`).join('');
+
+  for(let i=0;i<4;i++){stepOn(i);await delay(i===2?2200:1200);stepOff(i);}
+
+  // Try real Amadeus API, fall back to demo data if unavailable
+  try {
+    allFlights = await fetchRealFlights();
+  } catch(apiErr) {
+    console.warn('[API] Using fallback data:', apiErr.message);
+    allFlights = buildFallbackFlights();
+    // Show a subtle note that it's demo data
+    setTimeout(()=>{
+      const note = document.createElement('div');
+      note.style.cssText='background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:8px;padding:10px 16px;margin-bottom:12px;font-size:13px;color:#fcd34d;';
+      note.innerHTML='⚠️ Showing demo data — live prices unavailable for this route/date. <span style="opacity:0.7">('+apiErr.message+')</span>';
+      document.getElementById('flightCards').before(note);
+    }, 100);
+  }
+
+  stepOn(4);
+  const result=await sendEmail(allFlights);
+  stepOff(4);
+
+  clearInterval(timerInt);
+  await delay(400);
+  showResults(allFlights,result);
+}
+
+function stepOn(i){
+  document.getElementById(`ps-${i}`).classList.add('active');
+  document.getElementById(`psb-${i}`).textContent='Processing...';
+}
+function stepOff(i){
+  const el=document.getElementById(`ps-${i}`);
+  el.classList.remove('active');el.classList.add('done');
+  document.getElementById(`psb-${i}`).textContent='✓ Done';
+}
+
+// ── Fetch real flights from Netlify Function (Amadeus API) ──
+async function fetchRealFlights() {
+  const res = await fetch('/.netlify/functions/flights', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      origin:      v('origin'),
+      destination: v('dest'),
+      date:        v('depDate'),
+      adults:      v('pax').charAt(0),
+      cabinClass:  v('cabin'),
+    })
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.error || 'API error');
+  if (!data.flights || data.flights.length === 0) throw new Error('No flights found for this route and date. Try a different date or route.');
+  return data.flights;
+}
+
+// Fallback hardcoded data if API fails
+function buildFallbackFlights(){
+  const cabinMult={'Economy':1,'Premium Economy':1.65,'Business Class':3.2,'First Class':5.5};
+  const m=cabinMult[v('cabin')]||1;
+  const b=820;
+  return [
+    {name:'Air India',      code:'AI',num:'AI127', dep:'14:05',arr:'15:35+1',dur:'16h 30m',stops:0,stop:'',         color:'#c53030',score:88,best:true, cheap:false,tags:['Non-stop','Best value','Flagship route'],price:Math.round((b+72)*m)},
+    {name:'United Airlines',code:'UA',num:'UA83',  dep:'21:40',arr:'23:45+1',dur:'17h 05m',stops:0,stop:'',         color:'#1a56db',score:82,best:false,cheap:true, tags:['Non-stop','Cheapest','Overnight'],           price:Math.round((b+0)*m)},
+    {name:'Emirates',       code:'EK',num:'EK234', dep:'23:05',arr:'21:40+1',dur:'18h 35m',stops:1,stop:'Dubai',    color:'#c05621',score:80,best:false,cheap:false,tags:['Via Dubai','Premium service','Meals'],          price:Math.round((b+158)*m)},
+    {name:'Lufthansa',      code:'LH',num:'LH760', dep:'09:00',arr:'13:10+1',dur:'19h 10m',stops:1,stop:'Frankfurt',color:'#1a365d',score:74,best:false,cheap:false,tags:['Via Frankfurt','Star Alliance'],               price:Math.round((b+204)*m)},
+    {name:'Qatar Airways',  code:'QR',num:'QR746', dep:'16:35',arr:'19:05+1',dur:'18h 30m',stops:1,stop:'Doha',    color:'#553c9a',score:77,best:false,cheap:false,tags:['Via Doha','5-star airline','Lounge'],           price:Math.round((b+285)*m)},
+  ];
+}
+
+// ── Render ────────────────────────────────────────────────
+function showResults(flights, emailResult) {
+  document.getElementById('processing-section').style.display='none';
+  document.getElementById('results-section').style.display='block';
+  document.getElementById('resCount').textContent=flights.length;
+  document.getElementById('resSub').textContent=`${v('origin')} → ${v('dest')} · ${v('depDate')} · ${v('pax')} · ${v('cabin')}`;
+  renderCards(flights);
+  const best=flights.find(f=>f.best)||flights[0];
+  document.getElementById('aiText').textContent=
+    `Hi ${v('firstName')}! Based on your search from ${v('origin')} to ${v('dest')}, our AI recommends ${best.name} flight ${best.num} departing at ${best.dep} — it offers the best combination of price ($${best.price.toLocaleString()}/person), travel time (${best.dur}), and reliability. ${best.stops===0?'It\'s a direct non-stop flight, saving you connection time and stress.':'One stop in '+best.stop+', a well-connected major hub.'} Book early for the best fares!`;
+
+  const box=document.getElementById('statusBox');
+  box.style.display='flex';
+  if(emailResult==='ok'){
+    box.className='status-box success';
+    document.getElementById('statusIcon').textContent='✅';
+    document.getElementById('statusTitle').textContent='Email Sent Successfully!';
+    document.getElementById('statusDetail').textContent=`Your full flight report has been sent to ${v('emailAddr')}. Check your inbox — also check Spam/Junk if you don't see it within 2 minutes.`;
+  } else {
+    box.className='status-box error';
+    document.getElementById('statusIcon').textContent='❌';
+    document.getElementById('statusTitle').textContent='Email Could Not Be Sent';
+    document.getElementById('statusDetail').textContent=`EmailJS error: "${emailResult}". Go to emailjs.com → Email Templates → template_his1szc and make sure the "To Email" field is set to {{to_email}}.`;
+  }
+}
+
+function renderCards(flights){
+  document.getElementById('flightCards').innerHTML=flights.map((f,i)=>`
+    <div class="flight-card ${f.best?'best':''} ${f.cheap?'cheap':''}" style="animation-delay:${i*0.07}s">
+      ${f.best?'<div class="fc-ribbon best">✦ AI Best Pick — Recommended</div>':''}
+      ${!f.best&&f.cheap?'<div class="fc-ribbon cheap">💰 Cheapest Available</div>':''}
+      <div class="fc-body">
+        <div class="fc-main">
+          <div class="fc-airline">
+            <div class="fc-logo" style="background:${f.color}">${f.code}</div>
+            <div><div class="fc-airline-name">${f.name}</div><div class="fc-flight-num">${f.num}</div></div>
+          </div>
+          <div class="fc-route">
+            <div class="fc-time-block"><div class="fc-time">${f.dep}</div><div class="fc-iata">DEP</div></div>
+            <div class="fc-path">
+              <div class="fc-duration">${f.dur}</div>
+              <div class="fc-line"><div class="fc-dot"></div><div class="fc-dash"></div><div class="fc-plane-icon">✈</div><div class="fc-dash"></div><div class="fc-dot"></div></div>
+              <div class="fc-stops ${f.stops===0?'nonstop':''}">${f.stops===0?'Non-stop':'1 stop · '+f.stop}</div>
+            </div>
+            <div class="fc-time-block"><div class="fc-time">${f.arr}</div><div class="fc-iata">ARR</div></div>
+          </div>
+          <div class="fc-price"><div class="fc-amount">$${f.price.toLocaleString()}</div><div class="fc-per">per person</div></div>
+        </div>
+        <div class="fc-footer">
+          <div class="fc-score-row">
+            <span>AI Score</span>
+            <div class="fc-score-bar"><div class="fc-score-fill" style="width:${f.score}%"></div></div>
+            <span style="min-width:40px;text-align:right;color:var(--white)">${f.score}/100</span>
+          </div>
+          <div class="fc-tags">${f.tags.map(t=>`<span class="fc-tag">${t}</span>`).join('')}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ── Email ─────────────────────────────────────────────────
+async function sendEmail(flights) {
+  try {
+    const best =flights.find(f=>f.best) ||flights[0];
+    const cheap=flights.find(f=>f.cheap)||flights[0];
+
+    const body=
+`Hi ${v('firstName')} ${v('lastName')},
+
+Your AeroFind AI flight search results are ready!
+
+SEARCH DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Route:       ${v('origin')} → ${v('dest')}
+Date:        ${v('depDate')}
+Passengers:  ${v('pax')}
+Cabin:       ${v('cabin')}
+
+✦ AI BEST PICK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${best.name} (${best.num})
+Departs: ${best.dep}  →  Arrives: ${best.arr}
+Duration: ${best.dur}   |   ${best.stops===0?'Non-stop':'1 stop via '+best.stop}
+Price: $${best.price.toLocaleString()} per person
+AI Score: ${best.score}/100
+
+💰 CHEAPEST OPTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${cheap.name} (${cheap.num})  —  $${cheap.price.toLocaleString()} per person
+
+ALL FLIGHTS RANKED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${flights.map((f,i)=>`${i+1}. ${f.name} (${f.num}) | ${f.dep}→${f.arr} | ${f.dur} | ${f.stops===0?'Non-stop':'Via '+f.stop} | $${f.price.toLocaleString()}/person | Score: ${f.score}/100`).join('\n')}
+
+🤖 AI RECOMMENDATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Our AI recommends ${best.name} for the best overall value — competitive pricing, ${best.stops===0?'convenient non-stop service':'well-connected layover in '+best.stop}, and strong reliability ratings.
+
+Searched on: ${new Date().toLocaleString()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Powered by AeroFind AI`;
+
+    // Match every variable used in template_his1szc (confirmed from screenshot)
+    const params = {
+      // Right-panel fields
+      to_email:         v('emailAddr'),
+      name:             `${v('firstName')} ${v('lastName')}`,
+      email:            v('emailAddr'),
+      time:             new Date().toLocaleString(),
+
+      // Body variables
+      to_name:          `${v('firstName')} ${v('lastName')}`,
+      origin:           v('origin'),
+      destination:      v('dest'),
+      departure_date:   v('depDate'),
+      passengers:       v('pax'),
+      cabin_class:      v('cabin'),
+
+      // Best pick block
+      best_airline:     best.name,
+      best_flight:      best.num,
+      best_dep:         best.dep,
+      best_arr:         best.arr,
+      best_duration:    best.dur,
+      best_price:       `$${best.price.toLocaleString()}`,
+
+      // Cheapest block
+      cheapest_airline: cheap.name,
+      cheapest_price:   `$${cheap.price.toLocaleString()}`,
+
+      // Full ranked list shown in {{message}} area of template
+      message:          body,
+    };
+
+    console.log('[EmailJS] Sending to:', params.to_email);
+    const r = await emailjs.send(EJ_SERVICE, EJ_TEMPLATE, params);
+    console.log('[EmailJS] OK:', r.status, r.text);
+    return 'ok';
+  } catch(err) {
+    const msg = err?.text || err?.message || JSON.stringify(err);
+    console.error('[EmailJS] Error:', msg);
+    return msg;
+  }
+}
+
+function doSort(by,btn){
+  document.querySelectorAll('.sort-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const s=[...allFlights];
+  if(by==='price')    s.sort((a,b)=>a.price-b.price);
+  if(by==='duration') s.sort((a,b)=>parseDur(a.dur)-parseDur(b.dur));
+  if(by==='ai')       s.sort((a,b)=>b.score-a.score);
+  renderCards(s);
+}
+function parseDur(d){const m=d.match(/(\d+)h\s*(\d+)m/);return m?+m[1]*60+ +m[2]:9999;}
+
+function newSearch(){
+  document.getElementById('results-section').style.display='none';
+  document.getElementById('form-section').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetForm(){
+  ['firstName','lastName','emailAddr','phone','origin','dest','budget'].forEach(id=>{
+    const el=document.getElementById(id);if(el){el.value='';el.classList.remove('error');}
+  });
+  document.querySelectorAll('.pref-item').forEach(el=>el.classList.remove('on'));
+  setTrip('one-way');
+}
+</script>
+</body>
+</html>
