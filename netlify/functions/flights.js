@@ -46,7 +46,7 @@ function resolveIATA(input) {
   return clean.slice(0, 3).toUpperCase();
 }
 
-// Airline code → name
+// Airline code → name (comprehensive list)
 const AIRLINES = {
   'AI': 'Air India', 'UA': 'United Airlines', 'AA': 'American Airlines',
   'DL': 'Delta Air Lines', 'EK': 'Emirates', 'QR': 'Qatar Airways',
@@ -54,10 +54,46 @@ const AIRLINES = {
   'KL': 'KLM', 'SQ': 'Singapore Airlines', 'CX': 'Cathay Pacific',
   'TK': 'Turkish Airlines', 'EY': 'Etihad Airways', 'NH': 'ANA',
   'JL': 'Japan Airlines', 'AC': 'Air Canada', 'VS': 'Virgin Atlantic',
-  'IB': 'Iberia', 'AZ': 'Alitalia', 'SK': 'SAS', 'LX': 'Swiss',
-  'OS': 'Austrian', 'SN': 'Brussels Airlines', 'TP': 'TAP Air Portugal',
+  'IB': 'Iberia', 'AZ': 'ITA Airways', 'SK': 'SAS', 'LX': 'Swiss',
+  'OS': 'Austrian Airlines', 'SN': 'Brussels Airlines', 'TP': 'TAP Portugal',
   'WN': 'Southwest', 'B6': 'JetBlue', 'AS': 'Alaska Airlines',
   'F9': 'Frontier', 'NK': 'Spirit', '6E': 'IndiGo', 'SG': 'SpiceJet',
+  'MS': 'EgyptAir', 'ET': 'Ethiopian Airlines', 'KE': 'Korean Air',
+  'OZ': 'Asiana Airlines', 'MH': 'Malaysia Airlines', 'GA': 'Garuda Indonesia',
+  'PR': 'Philippine Airlines', 'VN': 'Vietnam Airlines', 'TG': 'Thai Airways',
+  'UL': 'SriLankan Airlines', 'PK': 'Pakistan International', 'FZ': 'flydubai',
+  'G9': 'Air Arabia', 'WY': 'Oman Air', 'GF': 'Gulf Air', 'ME': 'Middle East Airlines',
+  'RJ': 'Royal Jordanian', 'AT': 'Royal Air Maroc', 'SA': 'South African Airways',
+  'KQ': 'Kenya Airways', 'AH': 'Air Algerie', 'MK': 'Air Mauritius',
+  'UX': 'Air Europa', 'VY': 'Vueling', 'FR': 'Ryanair', 'U2': 'easyJet',
+  'W6': 'Wizz Air', 'PC': 'Pegasus Airlines', 'HV': 'Transavia',
+  'TO': 'Transavia France', 'BT': 'airBaltic', 'LO': 'LOT Polish Airlines',
+  'OK': 'Czech Airlines', 'RO': 'TAROM', 'FB': 'Bulgaria Air',
+  'JP': 'Adria Airways', 'YM': 'Montenegro Airlines', 'JU': 'Air Serbia',
+  'OU': 'Croatia Airlines', 'A3': 'Aegean Airlines', 'OA': 'Olympic Air',
+  'AY': 'Finnair', 'DY': 'Norwegian', 'SK': 'Scandinavian Airlines',
+  'WF': 'Widerøe', 'TF': 'Braathens Regional', 'KF': 'Air Belgium',
+  'SU': 'Aeroflot', 'S7': 'Siberia Airlines', 'U6': 'Ural Airlines',
+  'UT': 'UTair', 'PS': 'Ukraine International', 'QU': 'Utair Ukraine',
+  'CA': 'Air China', 'MU': 'China Eastern', 'CZ': 'China Southern',
+  'HU': 'Hainan Airlines', 'ZH': 'Shenzhen Airlines', 'SC': 'Shandong Airlines',
+  'FM': 'Shanghai Airlines', '9C': 'Spring Airlines', 'GS': 'Tianjin Airlines',
+  'CI': 'China Airlines', 'BR': 'EVA Air', 'IT': 'Tigerair Taiwan',
+  'NH': 'All Nippon Airways', 'JL': 'Japan Airlines', 'MM': 'Peach Aviation',
+  'GK': 'Jetstar Japan', 'BC': 'Skymark Airlines', 'OZ': 'Asiana Airlines',
+  '7C': 'Jeju Air', 'BX': 'Air Busan', 'TW': 'T'way Air',
+  'LJ': 'Jin Air', 'ZE': 'Eastar Jet', 'RS': 'Air Seoul',
+  'IX': 'Air India Express', 'I5': 'AIX Connect', 'SG': 'SpiceJet',
+  'UK': 'Vistara', 'G8': 'Go First', 'QP': 'Akasa Air',
+  'IG': 'Meridiana', 'NO': 'Neos', 'XK': 'Air Corsica',
+  'AM': 'Aeromexico', 'MX': 'Mexicana', 'Y4': 'Volaris',
+  'VB': 'VivaAerobus', '4O': 'Interjet', 'LA': 'LATAM Airlines',
+  'JJ': 'LATAM Brasil', 'LP': 'LATAM Peru', 'XL': 'LATAM Ecuador',
+  'PZ': 'LATAM Paraguay', 'G3': 'Gol Airlines', 'AD': 'Azul Airlines',
+  '2Z': 'Passaredo', 'AR': 'Aerolíneas Argentinas', 'AV': 'Avianca',
+  'CM': 'Copa Airlines', 'BF': 'French Bee', 'SS': 'Corsair',
+  'TX': 'Air Caraïbes', 'WS': 'WestJet', 'PD': 'Porter Airlines',
+  'F8': 'Flair Airlines', 'ZG': 'ZIP', 'TS': 'Air Transat',
 };
 
 const AIRLINE_COLORS = {
@@ -185,11 +221,13 @@ exports.handler = async (event) => {
       const stops    = segments.length - 1;
       const stopCity = stops > 0 ? (segments[0].arrival.iataCode) : '';
       const carrierCode = first.carrierCode;
+      // Also check dictionaries from Amadeus response for carrier names
+      const dictCarriers = searchData.dictionaries?.carriers || {};
       const price    = Math.round(parseFloat(offer.price.total));
       const dayDiff  = calcDayDiff(first.departure.at, last.arrival.at);
 
       return {
-        airline:    AIRLINES[carrierCode] || carrierCode,
+        airline:    AIRLINES[carrierCode] || dictCarriers[carrierCode] || carrierCode,
         code:       carrierCode,
         flightNum:  `${carrierCode}${first.number}`,
         dep:        formatTime(first.departure.at),
